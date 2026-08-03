@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FitTrack">
+    <title>FitTrack Pro V7 - Local Storage</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/gridstack.js/7.2.0/gridstack.min.css" rel="stylesheet"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gridstack.js/7.2.0/gridstack.all.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f0f; color: #e0e0e0; }
+
+        /* LOGIN */
+        .login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%); }
+        .login-box { background: #1a1a1a; border: 2px solid #2d5016; border-radius: 16px; padding: 50px; width: 100%; max-width: 500px; }
+        .login-title { text-align: center; font-size: 40px; font-weight: 800; color: #7CAA5F; margin-bottom: 10px; }
+        .login-subtitle { text-align: center; font-size: 14px; color: #999; margin-bottom: 30px; }
+
+        .pin-display { display: flex; gap: 12px; margin-bottom: 30px; justify-content: center; }
+        .pin-digit { width: 55px; height: 55px; border: 2px solid #2d5016; border-radius: 10px; background: #0f0f0f; color: #7CAA5F; font-size: 28px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .key { padding: 18px; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 10px; color: #e0e0e0; font-size: 20px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .key:hover { background: #2d5016; border-color: #7CAA5F; }
+        .key.delete { grid-column: span 3; background: #8B4444; }
+
+        .info-box { background: linear-gradient(135deg, #1a2a1a 0%, #0f1a0f 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 15px; margin-top: 20px; font-size: 12px; color: #999; line-height: 1.6; }
+        .info-box strong { color: #7CAA5F; }
+
+        /* DASHBOARD */
+        .dashboard-page { display: none; }
+        .dashboard-page.active { display: block; }
+
+        .header { background: linear-gradient(90deg, #1a1a1a 0%, #252525 100%); border-bottom: 2px solid #2d5016; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; }
+        .header h1 { font-size: 24px; color: #7CAA5F; font-weight: 800; }
+
+        .header-buttons { display: flex; gap: 10px; }
+        .btn-header { padding: 8px 16px; background: #2d5016; color: #7CAA5F; border: 1px solid #7CAA5F; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s; }
+        .btn-header:hover { background: #7CAA5F; color: #0f0f0f; }
+        .btn-header.danger { background: #8B4444; border-color: #8B4444; color: white; }
+
+        .container { max-width: 1600px; margin: 0 auto; padding: 15px; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid #2d5016; padding-bottom: 10px; overflow-x: auto; }
+        .tab-btn { padding: 10px 18px; background: none; border: none; color: #999; cursor: pointer; font-weight: 600; border-bottom: 3px solid transparent; transition: all 0.3s; white-space: nowrap; }
+        .tab-btn.active { color: #7CAA5F; border-bottom-color: #7CAA5F; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* GRIDSTACK */
+        .grid-stack { background: #0f0f0f; }
+        .grid-stack-item { border: 2px solid #2d5016; background: #1a1a1a; border-radius: 12px; overflow: hidden; }
+        .grid-stack-item-content { padding: 20px; height: 100%; display: flex; flex-direction: column; background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); }
+
+        .card-title { font-size: 13px; color: #7CAA5F; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; font-weight: 700; }
+        .kpi-value { font-size: 36px; font-weight: 800; color: #7CAA5F; line-height: 1; }
+        .kpi-label { font-size: 11px; color: #999; text-transform: uppercase; margin-bottom: 8px; }
+
+        .graph-container { position: relative; flex: 1; min-height: 200px; }
+
+        .input-section { background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .input-section h3 { color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase; font-size: 14px; }
+
+        .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+        .input-group.full { grid-template-columns: 1fr; }
+
+        .input-field { padding: 12px; background: #0f0f0f; border: 1px solid #2d5016; border-radius: 8px; color: #e0e0e0; font-size: 14px; }
+        .input-field:focus { outline: none; border-color: #7CAA5F; box-shadow: 0 0 10px rgba(122, 170, 95, 0.3); }
+
+        .btn { padding: 12px 24px; background: #2d5016; color: #7CAA5F; border: 2px solid #7CAA5F; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; }
+        .btn:hover { background: #7CAA5F; color: #0f0f0f; }
+
+        .entry { background: #0f0f0f; border: 1px solid #2d5016; border-radius: 8px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .entry-date { color: #7CAA5F; font-weight: 600; font-size: 13px; }
+        .entry-value { color: #999; font-size: 12px; margin-top: 3px; }
+
+        .btn-small-delete { padding: 4px 10px; background: #8B4444; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; }
+        .btn-small-delete:hover { background: #a55555; }
+
+        .empty { text-align: center; color: #666; padding: 20px; }
+
+        .heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .heatmap-day { aspect-ratio: 1; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #999; }
+        .heatmap-day.active { background: #7CAA5F; color: #0f0f0f; }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+        .gallery-item { background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 8px; overflow: hidden; cursor: pointer; position: relative; }
+        .gallery-image { width: 100%; height: 120px; object-fit: cover; }
+        .gallery-date { padding: 8px; font-size: 10px; color: #999; border-top: 1px solid #3a3a3a; }
+
+        .upload-section { background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px dashed #2d5016; border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .upload-section:hover { border-color: #7CAA5F; }
+        .upload-input { display: none; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: #1a1a1a; border: 2px solid #2d5016; border-radius: 12px; padding: 20px; max-width: 90%; max-height: 90%; overflow: auto; }
+        .modal img { width: 100%; max-height: 80vh; border-radius: 8px; }
+
+        .progress-bar { width: 100%; height: 8px; background: #2a2a2a; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #2d5016, #7CAA5F); transition: width 0.3s; }
+
+        .data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .data-btn { padding: 12px 24px; background: #2d5016; color: #7CAA5F; border: 2px solid #7CAA5F; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; transition: all 0.2s; }
+        .data-btn:hover { background: #7CAA5F; color: #0f0f0f; }
+        .data-btn.danger { background: #8B4444; border-color: #8B4444; color: white; }
+
+        @media (max-width: 768px) {
+            .input-group { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .data-actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN PAGE -->
+    <div class="login-page" id="loginPage">
+        <div class="login-box">
+            <div class="login-title">💪 FitTrack</div>
+            <div class="login-subtitle">V7 • Local Storage • Zero Config</div>
+            
+            <div class="pin-display">
+                <div class="pin-digit" id="digit0">•</div>
+                <div class="pin-digit" id="digit1">•</div>
+                <div class="pin-digit" id="digit2">•</div>
+                <div class="pin-digit" id="digit3">•</div>
+                <div class="pin-digit" id="digit4">•</div>
+                <div class="pin-digit" id="digit5">•</div>
+            </div>
+
+            <div class="keypad">
+                <div class="key" onclick="pinPress(1)">1</div>
+                <div class="key" onclick="pinPress(2)">2</div>
+                <div class="key" onclick="pinPress(3)">3</div>
+                <div class="key" onclick="pinPress(4)">4</div>
+                <div class="key" onclick="pinPress(5)">5</div>
+                <div class="key" onclick="pinPress(6)">6</div>
+                <div class="key" onclick="pinPress(7)">7</div>
+                <div class="key" onclick="pinPress(8)">8</div>
+                <div class="key" onclick="pinPress(9)">9</div>
+                <div class="key" onclick="pinPress(0)">0</div>
+                <div class="key delete" onclick="pinDelete()">← Effacer</div>
+            </div>
+
+            <div class="info-box">
+                <strong>PIN:</strong> 110998<br>
+                <strong>Données:</strong> Stockées localement (localStorage)<br>
+                <strong>Sync:</strong> Pas de cloud, zéro config<br>
+                <strong>Backup:</strong> Export/Import JSON dans Données
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="dashboard-page" id="dashboardPage">
+        <div class="header">
+            <h1>💪 FitTrack V7 • Local Storage</h1>
+            <div class="header-buttons">
+                <button class="btn-header" onclick="toggleEditMode()">✏️ <span id="editModeText">Edit</span></button>
+                <button class="btn-header danger" onclick="logout()">Déco</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+                <button class="tab-btn" onclick="switchTab('nutrition')">🍽️ Nutrition</button>
+                <button class="tab-btn" onclick="switchTab('weight')">⚖️ Poids</button>
+                <button class="tab-btn" onclick="switchTab('activity')">🏃 Activités</button>
+                <button class="tab-btn" onclick="switchTab('gallery')">📸 Progression</button>
+                <button class="tab-btn" onclick="switchTab('data')">💾 Données</button>
+            </div>
+
+            <!-- DASHBOARD TAB -->
+            <div id="dashboard" class="tab-content active">
+                <div class="grid-stack" id="gridStack" data-gs-animate="yes">
+                    <div class="grid-stack-item" data-gs-x="0" data-gs-y="0" data-gs-w="3" data-gs-h="4">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">⚖️ Poids</div>
+                            <div class="kpi-value" id="kpi-weight">-</div>
+                            <div class="kpi-label" id="kpi-weight-delta">-</div>
+                        </div>
+                    </div>
+                    <div class="grid-stack-item" data-gs-x="3" data-gs-y="0" data-gs-w="3" data-gs-h="4">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">🎯 Perdu</div>
+                            <div class="kpi-value" id="kpi-lost">-</div>
+                        </div>
+                    </div>
+                    <div class="grid-stack-item" data-gs-x="6" data-gs-y="0" data-gs-w="3" data-gs-h="4">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">🔥 Streak</div>
+                            <div class="kpi-value" id="kpi-streak">-</div>
+                        </div>
+                    </div>
+                    <div class="grid-stack-item" data-gs-x="9" data-gs-y="0" data-gs-w="3" data-gs-h="4">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">🍽️ Calories</div>
+                            <div class="kpi-value" id="kpi-calories">-</div>
+                        </div>
+                    </div>
+                    <div class="grid-stack-item" data-gs-x="0" data-gs-y="4" data-gs-w="6" data-gs-h="8">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">📊 Poids Trend</div>
+                            <div class="graph-container">
+                                <canvas id="weightChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid-stack-item" data-gs-x="6" data-gs-y="4" data-gs-w="6" data-gs-h="8">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">📈 Calories 30j</div>
+                            <div class="graph-container">
+                                <canvas id="caloriesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid-stack-item" data-gs-x="0" data-gs-y="12" data-gs-w="6" data-gs-h="8">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">🥚 Protéines 30j</div>
+                            <div class="graph-container">
+                                <canvas id="proteinChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid-stack-item" data-gs-x="6" data-gs-y="12" data-gs-w="6" data-gs-h="8">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">🏋️ Activités 30j</div>
+                            <div class="graph-container">
+                                <canvas id="streakChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid-stack-item" data-gs-x="0" data-gs-y="20" data-gs-w="12" data-gs-h="6">
+                        <div class="grid-stack-item-content">
+                            <div class="card-title">📅 Heatmap 12w</div>
+                            <div id="heatmapContainer" class="heatmap-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NUTRITION TAB -->
+            <div id="nutrition" class="tab-content">
+                <div class="input-section">
+                    <h3>➕ Ajouter un repas</h3>
+                    <div class="input-group full">
+                        <input type="date" id="mealDate" class="input-field" />
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="mealName" class="input-field" placeholder="Nom" />
+                        <input type="number" id="mealCalories" class="input-field" placeholder="Calories" min="1" />
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="mealProtein" class="input-field" placeholder="Protéines (g)" min="0" />
+                    </div>
+                    <button class="btn" onclick="addMeal()" style="width: 100%; margin-top: 15px;">➕ Ajouter</button>
+                </div>
+                <div style="background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                    <h3 style="color: #7CAA5F; margin-bottom: 15px;">📊 Aujourd'hui</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <div class="kpi-label">Calories</div>
+                            <div style="font-size: 28px; color: #7CAA5F; font-weight: 700;" id="todayCalories">0</div>
+                            <div class="progress-bar"><div class="progress-fill" id="caloriesFill" style="width: 0%"></div></div>
+                        </div>
+                        <div>
+                            <div class="kpi-label">Protéines</div>
+                            <div style="font-size: 28px; color: #7CAA5F; font-weight: 700;" id="todayProtein">0g</div>
+                            <div class="progress-bar"><div class="progress-fill" id="proteinFill" style="width: 0%"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <h3 style="color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase;">🍽️ Du jour</h3>
+                <div id="mealsList"></div>
+            </div>
+
+            <!-- WEIGHT TAB -->
+            <div id="weight" class="tab-content">
+                <div class="input-section">
+                    <h3>⚖️ Ajouter poids</h3>
+                    <div class="input-group full">
+                        <input type="date" id="weightDate" class="input-field" />
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="weightValue" class="input-field" step="0.1" min="1" placeholder="Kg" />
+                    </div>
+                    <button class="btn" onclick="addWeight()" style="width: 100%; margin-top: 15px;">➕ Ajouter</button>
+                </div>
+                <h3 style="color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase;">📊 Historique</h3>
+                <div id="weightsList"></div>
+            </div>
+
+            <!-- ACTIVITY TAB -->
+            <div id="activity" class="tab-content">
+                <div class="input-section">
+                    <h3>🏃 Ajouter activité</h3>
+                    <div class="input-group full">
+                        <input type="date" id="activityDate" class="input-field" />
+                    </div>
+                    <div class="input-group">
+                        <select id="activityType" class="input-field">
+                            <option>Marche inclinée</option>
+                            <option>Jogging</option>
+                            <option>Vélo</option>
+                            <option>Natation</option>
+                            <option>Musculation</option>
+                            <option>HIIT</option>
+                        </select>
+                        <input type="number" id="activityDuration" class="input-field" placeholder="Durée (min)" min="1" />
+                    </div>
+                    <div class="input-group">
+                        <input type="number" id="activityCalories" class="input-field" placeholder="Calories" min="1" />
+                    </div>
+                    <button class="btn" onclick="addActivity()" style="width: 100%; margin-top: 15px;">➕ Ajouter</button>
+                </div>
+                <h3 style="color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase;">🏋️ Du mois</h3>
+                <div id="activitiesList"></div>
+            </div>
+
+            <!-- GALLERY TAB -->
+            <div id="gallery" class="tab-content">
+                <div class="upload-section" onclick="document.getElementById('photoInput').click()">
+                    <div style="font-size: 40px; margin-bottom: 10px;">📸</div>
+                    <div style="color: #7CAA5F; font-weight: 700; font-size: 16px;">Clique pour ajouter une photo</div>
+                    <input type="file" id="photoInput" class="upload-input" accept="image/*" onchange="uploadPhoto(event)" />
+                </div>
+                <div class="gallery-grid" id="galleryGrid"></div>
+            </div>
+
+            <!-- DATA TAB -->
+            <div id="data" class="tab-content">
+                <div style="background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px;">
+                    <h3 style="color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase;">💾 Gestion des données</h3>
+                    
+                    <div class="data-actions">
+                        <button class="data-btn" onclick="exportData()">📥 Export JSON</button>
+                        <button class="data-btn" onclick="document.getElementById('importInput').click()">📤 Import JSON</button>
+                    </div>
+                    <input type="file" id="importInput" style="display: none;" accept=".json" onchange="importData(event)" />
+
+                    <p style="color: #999; font-size: 12px; margin-bottom: 15px;">
+                        <strong>Export:</strong> Télécharge un fichier .json de toutes tes données (weights, meals, activities, photos).<br>
+                        <strong>Import:</strong> Restaure depuis un fichier .json précédent.
+                    </p>
+
+                    <button class="data-btn danger" onclick="resetAllData()" style="width: 100%;">🗑️ RESET Tout</button>
+                    <p style="color: #8B4444; font-size: 11px; margin-top: 10px;">⚠️ Efface TOUTES les données. Impossible à annuler!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_PIN = "110998";
+        let currentPin = "";
+        let charts = {};
+        let grid = null;
+        let editMode = false;
+
+        // ============ LOGIN ============
+        function pinPress(digit) {
+            if (currentPin.length < 6) {
+                currentPin += digit;
+                updatePinDisplay();
+                if (currentPin.length === 6) {
+                    setTimeout(() => {
+                        if (currentPin === CORRECT_PIN) {
+                            document.getElementById('loginPage').style.display = 'none';
+                            document.getElementById('dashboardPage').classList.add('active');
+                            initDashboard();
+                        } else {
+                            currentPin = "";
+                            updatePinDisplay();
+                            alert('PIN incorrect!');
+                        }
+                    }, 300);
+                }
+            }
+        }
+
+        function pinDelete() {
+            currentPin = currentPin.slice(0, -1);
+            updatePinDisplay();
+        }
+
+        function updatePinDisplay() {
+            for (let i = 0; i < 6; i++) {
+                const digit = document.getElementById(`digit${i}`);
+                digit.textContent = i < currentPin.length ? '●' : '•';
+            }
+        }
+
+        function logout() {
+            currentPin = "";
+            updatePinDisplay();
+            document.getElementById('dashboardPage').classList.remove('active');
+            document.getElementById('loginPage').style.display = 'flex';
+        }
+
+        // ============ DATA ============
+        function loadData() {
+            return JSON.parse(localStorage.getItem('fittrackData') || JSON.stringify({
+                weights: { '2025-07-27': 105, '2025-08-03': 103.8 },
+                activities: [{ date: '2025-08-01', type: 'Jogging', duration: 40, calories: 400 }],
+                meals: [],
+                photos: [],
+                gridLayout: null
+            }));
+        }
+
+        function saveData(data) {
+            localStorage.setItem('fittrackData', JSON.stringify(data));
+        }
+
+        // ============ ADD DATA ============
+        function addMeal() {
+            const date = document.getElementById('mealDate').value;
+            const name = document.getElementById('mealName').value;
+            const calories = parseInt(document.getElementById('mealCalories').value);
+            const protein = parseInt(document.getElementById('mealProtein').value) || 0;
+
+            if (!date || !name || !calories) return alert('Remplis les champs!');
+
+            const data = loadData();
+            data.meals.push({ date, name, calories, protein });
+            saveData(data);
+
+            document.getElementById('mealName').value = '';
+            document.getElementById('mealCalories').value = '';
+            document.getElementById('mealProtein').value = '';
+            setTodayDate('mealDate');
+            updateUI();
+        }
+
+        function addWeight() {
+            const date = document.getElementById('weightDate').value;
+            const value = parseFloat(document.getElementById('weightValue').value);
+
+            if (!date || !value) return alert('Remplis les champs!');
+
+            const data = loadData();
+            data.weights[date] = value;
+            saveData(data);
+
+            document.getElementById('weightValue').value = '';
+            setTodayDate('weightDate');
+            updateUI();
+        }
+
+        function addActivity() {
+            const date = document.getElementById('activityDate').value;
+            const type = document.getElementById('activityType').value;
+            const duration = parseInt(document.getElementById('activityDuration').value);
+            const calories = parseInt(document.getElementById('activityCalories').value);
+
+            if (!date || !duration || !calories) return alert('Remplis les champs!');
+
+            const data = loadData();
+            data.activities.push({ date, type, duration, calories });
+            saveData(data);
+
+            document.getElementById('activityDuration').value = '';
+            document.getElementById('activityCalories').value = '';
+            setTodayDate('activityDate');
+            updateUI();
+        }
+
+        // ============ UPDATE UI ============
+        function updateUI() {
+            const data = loadData();
+            updateKPIs(data);
+            updateMealsList(data);
+            updateWeightsList(data);
+            updateActivitiesList(data);
+            updateGraphs(data);
+            updateHeatmap(data);
+            updateGallery(data);
+        }
+
+        function updateKPIs(data) {
+            const weights = Object.values(data.weights).sort((a, b) => a - b);
+            const STARTING = 105;
+            const current = weights[0];
+            const lost = STARTING - current;
+
+            document.getElementById('kpi-weight').textContent = current.toFixed(1) + ' kg';
+            document.getElementById('kpi-weight-delta').textContent = lost.toFixed(1) + ' kg';
+            document.getElementById('kpi-lost').textContent = lost.toFixed(1);
+
+            let streak = 0;
+            for (let i = 0; i < 365; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                if (data.activities.some(a => a.date === dateStr)) streak++;
+                else if (i > 0) break;
+            }
+            document.getElementById('kpi-streak').textContent = streak;
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            const todayMeals = data.meals.filter(m => m.date === todayStr);
+            const todayCalories = todayMeals.reduce((sum, m) => sum + m.calories, 0);
+            const todayProtein = todayMeals.reduce((sum, m) => sum + (m.protein || 0), 0);
+
+            document.getElementById('kpi-calories').textContent = todayCalories;
+            document.getElementById('todayCalories').textContent = todayCalories;
+            document.getElementById('caloriesFill').style.width = Math.min((todayCalories / 1700) * 100, 100) + '%';
+            document.getElementById('todayProtein').textContent = todayProtein.toFixed(0) + 'g';
+            document.getElementById('proteinFill').style.width = Math.min((todayProtein / 180) * 100, 100) + '%';
+        }
+
+        function updateMealsList(data) {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const todayMeals = data.meals.filter(m => m.date === todayStr);
+            
+            const html = todayMeals.length > 0
+                ? todayMeals.map((m) => {
+                    const mealIdx = data.meals.indexOf(m);
+                    return `
+                        <div class="entry">
+                            <div>
+                                <div class="entry-date">${m.name}</div>
+                                <div class="entry-value">${m.calories} cal ${m.protein ? '• ' + m.protein + 'g protéines' : ''}</div>
+                            </div>
+                            <button class="btn-small-delete" onclick="deleteMeal(${mealIdx})">✕</button>
+                        </div>
+                    `;
+                }).join('')
+                : '<div class="empty">Pas de repas</div>';
+            
+            document.getElementById('mealsList').innerHTML = html;
+        }
+
+        function updateWeightsList(data) {
+            const sorted = Object.entries(data.weights).sort((a, b) => new Date(b[0]) - new Date(a[0])).slice(0, 10);
+            const html = sorted.length > 0
+                ? sorted.map(([date, weight]) => `
+                    <div class="entry">
+                        <div>
+                            <div class="entry-date">${new Date(date).toLocaleDateString('fr-FR')}</div>
+                            <div class="entry-value">${weight.toFixed(1)} kg</div>
+                        </div>
+                        <button class="btn-small-delete" onclick="deleteWeight('${date}')">✕</button>
+                    </div>
+                `).join('')
+                : '<div class="empty">Pas de pesages</div>';
+            
+            document.getElementById('weightsList').innerHTML = html;
+        }
+
+        function updateActivitiesList(data) {
+            const month = new Date();
+            month.setDate(1);
+            const filtered = data.activities.filter(a => new Date(a.date) >= month).sort((a, b) => new Date(b.date) - new Date(a.date));
+            const html = filtered.length > 0
+                ? filtered.map((a, idx) => {
+                    const actIdx = data.activities.indexOf(a);
+                    return `
+                        <div class="entry">
+                            <div>
+                                <div class="entry-date">${a.type} • ${new Date(a.date).toLocaleDateString('fr-FR')}</div>
+                                <div class="entry-value">${a.duration} min • ${a.calories} cal</div>
+                            </div>
+                            <button class="btn-small-delete" onclick="deleteActivity(${actIdx})">✕</button>
+                        </div>
+                    `;
+                }).join('')
+                : '<div class="empty">Pas d\'activités</div>';
+            
+            document.getElementById('activitiesList').innerHTML = html;
+        }
+
+        function updateGraphs(data) {
+            const weights = Object.keys(data.weights).sort();
+            const weightValues = weights.map(d => data.weights[d]);
+
+            if (charts.weight) charts.weight.destroy();
+            const ctx1 = document.getElementById('weightChart').getContext('2d');
+            charts.weight = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: weights.map(d => new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' })),
+                    datasets: [{
+                        label: 'Poids',
+                        data: weightValues,
+                        borderColor: '#7CAA5F',
+                        backgroundColor: 'rgba(122, 170, 95, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#999' } } },
+                    scales: { y: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } }, x: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } } }
+                }
+            });
+
+            const last30 = Array.from({length: 30}, (_, i) => {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                return d.toISOString().split('T')[0];
+            }).reverse();
+
+            const cal30 = last30.map(d => data.meals.filter(m => m.date === d).reduce((sum, m) => sum + m.calories, 0));
+
+            if (charts.calories) charts.calories.destroy();
+            const ctx2 = document.getElementById('caloriesChart').getContext('2d');
+            charts.calories = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: last30.map(d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric' })),
+                    datasets: [{
+                        label: 'Calories',
+                        data: cal30,
+                        backgroundColor: cal30.map(c => c > 1700 ? '#8B4444' : '#7CAA5F')
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } }, x: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } } }
+                }
+            });
+
+            const prot30 = last30.map(d => data.meals.filter(m => m.date === d).reduce((sum, m) => sum + (m.protein || 0), 0));
+
+            if (charts.protein) charts.protein.destroy();
+            const ctx3 = document.getElementById('proteinChart').getContext('2d');
+            charts.protein = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: last30.map(d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric' })),
+                    datasets: [{
+                        label: 'Protéines',
+                        data: prot30,
+                        borderColor: '#7CAA5F',
+                        backgroundColor: 'rgba(122, 170, 95, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } }, x: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } } }
+                }
+            });
+
+            const streak30 = last30.map(d => data.activities.some(a => a.date === d) ? 1 : 0);
+
+            if (charts.streak) charts.streak.destroy();
+            const ctx4 = document.getElementById('streakChart').getContext('2d');
+            charts.streak = new Chart(ctx4, {
+                type: 'bar',
+                data: {
+                    labels: last30.map(d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric' })),
+                    datasets: [{
+                        label: 'Activités',
+                        data: streak30,
+                        backgroundColor: '#7CAA5F'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { max: 1, ticks: { color: '#999' }, grid: { color: '#2a2a2a' } }, x: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } } }
+                }
+            });
+        }
+
+        function updateHeatmap(data) {
+            const container = document.getElementById('heatmapContainer');
+            container.innerHTML = '';
+
+            for (let i = 83; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                const hasActivity = data.activities.some(a => a.date === dateStr);
+                
+                const day = document.createElement('div');
+                day.className = 'heatmap-day' + (hasActivity ? ' active' : '');
+                day.textContent = d.getDate();
+                
+                container.appendChild(day);
+            }
+        }
+
+        function uploadPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const data = loadData();
+                    data.photos.push({ date: new Date().toISOString().split('T')[0], data: e.target.result });
+                    saveData(data);
+                    updateGallery(data);
+                    document.getElementById('photoInput').value = '';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateGallery(data) {
+            const grid = document.getElementById('galleryGrid');
+            const sorted = [...data.photos].reverse();
+            grid.innerHTML = sorted.map((photo, idx) => `
+                <div class="gallery-item" onclick="showPhotoModal('${photo.data}')">
+                    <img src="${photo.data}" class="gallery-image" />
+                    <div class="gallery-date">${new Date(photo.date).toLocaleDateString('fr-FR')}</div>
+                </div>
+            `).join('');
+        }
+
+        function showPhotoModal(src) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <img src="${src}" />
+                    <button class="btn" onclick="this.parentElement.parentElement.remove()" style="width: 100%; margin-top: 15px;">Fermer</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // ============ DELETE ============
+        function deleteMeal(idx) {
+            const data = loadData();
+            data.meals.splice(idx, 1);
+            saveData(data);
+            updateUI();
+        }
+
+        function deleteWeight(date) {
+            const data = loadData();
+            delete data.weights[date];
+            saveData(data);
+            updateUI();
+        }
+
+        function deleteActivity(idx) {
+            const data = loadData();
+            data.activities.splice(idx, 1);
+            saveData(data);
+            updateUI();
+        }
+
+        // ============ EXPORT/IMPORT ============
+        function exportData() {
+            const data = loadData();
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fittrack-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('✅ Données exportées!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    saveData(data);
+                    updateUI();
+                    alert('✅ Données importées!');
+                } catch (err) {
+                    alert('❌ Fichier JSON invalide!');
+                }
+            };
+            reader.readAsText(file);
+            document.getElementById('importInput').value = '';
+        }
+
+        function resetAllData() {
+            if (!confirm('⚠️ ATTENTION: Ceci va EFFACER TOUTES les données!\n\nExporte d\'abord un backup si besoin!\n\nContinuer?')) return;
+            if (!confirm('🗑️ Dernier avertissement: Impossible d\'annuler!')) return;
+
+            localStorage.clear();
+            alert('✅ Données reset!');
+            location.reload();
+        }
+
+        // ============ GRIDSTACK ============
+        function initGridStack() {
+            grid = GridStack.init({ float: true, acceptWidgets: true, disableOneColumnMode: false, cellHeight: 50, minRow: 1, margin: 10 }, '#gridStack');
+            grid.on('change', () => saveGridLayout());
+        }
+
+        function saveGridLayout() {
+            if (!grid) return;
+            const layout = grid.save();
+            const data = loadData();
+            data.gridLayout = layout;
+            saveData(data);
+        }
+
+        function toggleEditMode() {
+            editMode = !editMode;
+            grid.enableMove(editMode);
+            grid.enableResize(editMode);
+            document.getElementById('editModeText').textContent = editMode ? 'Done' : 'Edit';
+            if (!editMode) saveGridLayout();
+        }
+
+        // ============ HELPERS ============
+        function setTodayDate(fieldId) {
+            document.getElementById(fieldId).value = new Date().toISOString().split('T')[0];
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function initDashboard() {
+            initGridStack();
+            setTodayDate('mealDate');
+            setTodayDate('weightDate');
+            setTodayDate('activityDate');
+            updateUI();
+        }
+
+        updatePinDisplay();
+    </script>
+</body>
+</html>
