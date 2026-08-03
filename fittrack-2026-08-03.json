@@ -1,0 +1,165 @@
+{
+  "weights": {
+    "2025-07-27": 105,
+    "2025-08-03": 103.8,
+    "2026-08-03": 103.8
+  },
+  "activities": [
+    {
+      "date": "2025-08-01",
+      "type": "Jogging",
+      "duration": 40,
+      "calories": 400
+    }
+  ],
+  "meals": [
+    {
+      "date": "2026-08-03",
+      "name": "Repas Midi",
+      "calories": 500,
+      "protein": 0
+    },
+    {
+      "date": "2026-08-03",
+      "name": "Petit dej",
+      "calories": 300,
+      "protein": 0
+    }
+  ],
+  "photos": [],
+  "gridLayout": null,
+  "weekProgram": {
+    "0": {
+      "titre": "Pecs / Triceps",
+      "exos": [
+        {
+          "nom": "Développé couché 4x8",
+          "fait": false
+        },
+        {
+          "nom": "Développé incliné 4x10",
+          "fait": false
+        },
+        {
+          "nom": "Écarté poulie 3x15",
+          "fait": false
+        },
+        {
+          "nom": "Dips 3x12",
+          "fait": false
+        },
+        {
+          "nom": "Extension triceps 4x12",
+          "fait": false
+        },
+        {
+          "nom": "Barre au front 3x12",
+          "fait": false
+        },
+        {
+          "nom": "Cardio 15 min",
+          "fait": false
+        }
+      ]
+    },
+    "1": {
+      "titre": "Dos / Biceps",
+      "exos": [
+        {
+          "nom": "Tractions 4x max",
+          "fait": false
+        },
+        {
+          "nom": "Rowing barre 4x10",
+          "fait": false
+        },
+        {
+          "nom": "Tirage vertical 4x12",
+          "fait": false
+        },
+        {
+          "nom": "Tirage horizontal 3x12",
+          "fait": false
+        },
+        {
+          "nom": "Curl biceps 4x12",
+          "fait": false
+        },
+        {
+          "nom": "Curl marteau 3x12",
+          "fait": false
+        },
+        {
+          "nom": "Cardio 15 min",
+          "fait": false
+        }
+      ]
+    },
+    "3": {
+      "titre": "Jambes",
+      "exos": [
+        {
+          "nom": "Squat 4x8",
+          "fait": false
+        },
+        {
+          "nom": "Soulevé de terre 4x6",
+          "fait": false
+        },
+        {
+          "nom": "Presse 4x12",
+          "fait": false
+        },
+        {
+          "nom": "Fentes 3x12/jambe",
+          "fait": false
+        },
+        {
+          "nom": "Leg curl 3x12",
+          "fait": false
+        },
+        {
+          "nom": "Mollets 4x15",
+          "fait": false
+        },
+        {
+          "nom": "Cardio 15 min",
+          "fait": false
+        }
+      ]
+    },
+    "5": {
+      "titre": "Épaules / Abdos",
+      "exos": [
+        {
+          "nom": "Développé militaire 4x8",
+          "fait": false
+        },
+        {
+          "nom": "Élévations latérales 4x15",
+          "fait": false
+        },
+        {
+          "nom": "Oiseau 3x15",
+          "fait": false
+        },
+        {
+          "nom": "Shrugs 4x15",
+          "fait": false
+        },
+        {
+          "nom": "Crunch 4x20",
+          "fait": false
+        },
+        {
+          "nom": "Gainage 4x45s",
+          "fait": false
+        },
+        {
+          "nom": "Cardio 20 min",
+          "fait": false
+        }
+      ]
+    }
+  }
+}
