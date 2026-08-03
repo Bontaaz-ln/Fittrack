@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="FitTrack">
-    <title>FitTrack Pro V7 - Local Storage</title>
+    <title>FitTrack Pro V7</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/gridstack.js/7.2.0/gridstack.min.css" rel="stylesheet"/>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gridstack.js/7.2.0/gridstack.all.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f0f; color: #e0e0e0; }
@@ -27,22 +24,15 @@
         .key:hover { background: #2d5016; border-color: #7CAA5F; }
         .key.delete { grid-column: span 3; background: #8B4444; }
 
-        .info-box { background: linear-gradient(135deg, #1a2a1a 0%, #0f1a0f 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 15px; margin-top: 20px; font-size: 12px; color: #999; line-height: 1.6; }
-        .info-box strong { color: #7CAA5F; }
-
         /* DASHBOARD */
         .dashboard-page { display: none; }
         .dashboard-page.active { display: block; }
 
-        .header { background: linear-gradient(90deg, #1a1a1a 0%, #252525 100%); border-bottom: 2px solid #2d5016; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; }
+        .header { background: linear-gradient(90deg, #1a1a1a 0%, #252525 100%); border-bottom: 2px solid #2d5016; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
         .header h1 { font-size: 24px; color: #7CAA5F; font-weight: 800; }
+        .btn-logout { padding: 8px 16px; background: #8B4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
 
-        .header-buttons { display: flex; gap: 10px; }
-        .btn-header { padding: 8px 16px; background: #2d5016; color: #7CAA5F; border: 1px solid #7CAA5F; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s; }
-        .btn-header:hover { background: #7CAA5F; color: #0f0f0f; }
-        .btn-header.danger { background: #8B4444; border-color: #8B4444; color: white; }
-
-        .container { max-width: 1600px; margin: 0 auto; padding: 15px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 15px; }
         .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid #2d5016; padding-bottom: 10px; overflow-x: auto; }
         .tab-btn { padding: 10px 18px; background: none; border: none; color: #999; cursor: pointer; font-weight: 600; border-bottom: 3px solid transparent; transition: all 0.3s; white-space: nowrap; }
         .tab-btn.active { color: #7CAA5F; border-bottom-color: #7CAA5F; }
@@ -50,19 +40,18 @@
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        /* GRIDSTACK */
-        .grid-stack { background: #0f0f0f; }
-        .grid-stack-item { border: 2px solid #2d5016; background: #1a1a1a; border-radius: 12px; overflow: hidden; }
-        .grid-stack-item-content { padding: 20px; height: 100%; display: flex; flex-direction: column; background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); }
+        /* CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .kpi-card { background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px; text-align: center; }
+        .kpi-label { font-size: 12px; color: #999; text-transform: uppercase; margin-bottom: 8px; }
+        .kpi-value { font-size: 32px; font-weight: 800; color: #7CAA5F; }
 
-        .card-title { font-size: 13px; color: #7CAA5F; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; font-weight: 700; }
-        .kpi-value { font-size: 36px; font-weight: 800; color: #7CAA5F; line-height: 1; }
-        .kpi-label { font-size: 11px; color: #999; text-transform: uppercase; margin-bottom: 8px; }
+        .graph-card { background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .graph-title { font-size: 14px; color: #7CAA5F; text-transform: uppercase; margin-bottom: 15px; font-weight: 700; }
+        .chart-container { position: relative; height: 300px; }
 
-        .graph-container { position: relative; flex: 1; min-height: 200px; }
-
-        .input-section { background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-        .input-section h3 { color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase; font-size: 14px; }
+        .input-card { background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .input-card h3 { color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase; font-size: 14px; }
 
         .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
         .input-group.full { grid-template-columns: 1fr; }
@@ -72,56 +61,65 @@
 
         .btn { padding: 12px 24px; background: #2d5016; color: #7CAA5F; border: 2px solid #7CAA5F; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s; }
         .btn:hover { background: #7CAA5F; color: #0f0f0f; }
+        .btn-small { padding: 8px 16px; background: #2d5016; color: #7CAA5F; border: 1px solid #7CAA5F; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; }
 
         .entry { background: #0f0f0f; border: 1px solid #2d5016; border-radius: 8px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-        .entry-date { color: #7CAA5F; font-weight: 600; font-size: 13px; }
+        .entry-label { color: #7CAA5F; font-weight: 600; font-size: 13px; }
         .entry-value { color: #999; font-size: 12px; margin-top: 3px; }
-
-        .btn-small-delete { padding: 4px 10px; background: #8B4444; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; }
-        .btn-small-delete:hover { background: #a55555; }
+        .btn-delete { padding: 4px 10px; background: #8B4444; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; }
 
         .empty { text-align: center; color: #666; padding: 20px; }
 
-        .heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-        .heatmap-day { aspect-ratio: 1; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #999; }
-        .heatmap-day.active { background: #7CAA5F; color: #0f0f0f; }
+        /* PROGRAMME */
+        .day-selector { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 15px; }
+        .day-btn { padding: 12px 8px; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 8px; color: #999; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s; }
+        .day-btn.active { background: #2d5016; border-color: #7CAA5F; color: #7CAA5F; }
 
-        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
-        .gallery-item { background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 8px; overflow: hidden; cursor: pointer; position: relative; }
-        .gallery-image { width: 100%; height: 120px; object-fit: cover; }
-        .gallery-date { padding: 8px; font-size: 10px; color: #999; border-top: 1px solid #3a3a3a; }
+        .program-display { background: #0f0f0f; border: 1px solid #2d5016; border-radius: 8px; padding: 15px; margin-bottom: 10px; }
+        .program-day-title { color: #7CAA5F; font-weight: 700; margin-bottom: 8px; font-size: 14px; }
+        .program-content-text { color: #999; font-size: 12px; }
+        .program-empty { color: #666; font-style: italic; }
 
-        .upload-section { background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px dashed #2d5016; border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; transition: all 0.2s; }
-        .upload-section:hover { border-color: #7CAA5F; }
+        /* PHOTOS */
+        .week-selector { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; }
+        .week-btn { padding: 10px 16px; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 8px; color: #999; cursor: pointer; font-weight: 600; white-space: nowrap; font-size: 12px; transition: all 0.2s; }
+        .week-btn.active { background: #2d5016; border-color: #7CAA5F; color: #7CAA5F; }
+
+        .upload-zone { background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px dashed #2d5016; border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 20px; }
+        .upload-zone:hover { border-color: #7CAA5F; }
         .upload-input { display: none; }
 
-        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); z-index: 1000; align-items: center; justify-content: center; }
+        .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+        .photo-item { background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 8px; overflow: hidden; cursor: pointer; }
+        .photo-image { width: 100%; height: 120px; object-fit: cover; }
+        .photo-date { padding: 6px; font-size: 10px; color: #999; border-top: 1px solid #3a3a3a; text-align: center; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.95); z-index: 1000; align-items: center; justify-content: center; }
         .modal.active { display: flex; }
-        .modal-content { background: #1a1a1a; border: 2px solid #2d5016; border-radius: 12px; padding: 20px; max-width: 90%; max-height: 90%; overflow: auto; }
-        .modal img { width: 100%; max-height: 80vh; border-radius: 8px; }
+        .modal-content { background: #1a1a1a; border: 2px solid #2d5016; border-radius: 12px; padding: 20px; max-width: 90%; }
+        .modal-image { width: 100%; max-height: 80vh; border-radius: 8px; }
 
         .progress-bar { width: 100%; height: 8px; background: #2a2a2a; border-radius: 4px; overflow: hidden; margin: 10px 0; }
         .progress-fill { height: 100%; background: linear-gradient(90deg, #2d5016, #7CAA5F); transition: width 0.3s; }
 
-        .data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-        .data-btn { padding: 12px 24px; background: #2d5016; color: #7CAA5F; border: 2px solid #7CAA5F; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; transition: all 0.2s; }
-        .data-btn:hover { background: #7CAA5F; color: #0f0f0f; }
-        .data-btn.danger { background: #8B4444; border-color: #8B4444; color: white; }
+        .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .quick-btn { padding: 12px; background: #2d5016; color: #7CAA5F; border: 1px solid #7CAA5F; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px; transition: all 0.2s; }
+        .quick-btn:hover { background: #7CAA5F; color: #0f0f0f; }
 
         @media (max-width: 768px) {
             .input-group { grid-template-columns: 1fr; }
-            .header { flex-direction: column; align-items: flex-start; }
-            .data-actions { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: 1fr; }
+            .day-selector { grid-template-columns: repeat(4, 1fr); }
         }
     </style>
 </head>
 <body>
 
-    <!-- LOGIN PAGE -->
+    <!-- LOGIN -->
     <div class="login-page" id="loginPage">
         <div class="login-box">
             <div class="login-title">💪 FitTrack</div>
-            <div class="login-subtitle">V7 • Local Storage • Zero Config</div>
+            <div class="login-subtitle">V7 • Local Storage • Complet</div>
             
             <div class="pin-display">
                 <div class="pin-digit" id="digit0">•</div>
@@ -145,24 +143,14 @@
                 <div class="key" onclick="pinPress(0)">0</div>
                 <div class="key delete" onclick="pinDelete()">← Effacer</div>
             </div>
-
-            <div class="info-box">
-                <strong>PIN:</strong> 110998<br>
-                <strong>Données:</strong> Stockées localement (localStorage)<br>
-                <strong>Sync:</strong> Pas de cloud, zéro config<br>
-                <strong>Backup:</strong> Export/Import JSON dans Données
-            </div>
         </div>
     </div>
 
-    <!-- DASHBOARD PAGE -->
+    <!-- DASHBOARD -->
     <div class="dashboard-page" id="dashboardPage">
         <div class="header">
-            <h1>💪 FitTrack V7 • Local Storage</h1>
-            <div class="header-buttons">
-                <button class="btn-header" onclick="toggleEditMode()">✏️ <span id="editModeText">Edit</span></button>
-                <button class="btn-header danger" onclick="logout()">Déco</button>
-            </div>
+            <h1>💪 FitTrack V7</h1>
+            <button class="btn-logout" onclick="logout()">Déco</button>
         </div>
 
         <div class="container">
@@ -171,97 +159,80 @@
                 <button class="tab-btn" onclick="switchTab('nutrition')">🍽️ Nutrition</button>
                 <button class="tab-btn" onclick="switchTab('weight')">⚖️ Poids</button>
                 <button class="tab-btn" onclick="switchTab('activity')">🏃 Activités</button>
-                <button class="tab-btn" onclick="switchTab('gallery')">📸 Progression</button>
+                <button class="tab-btn" onclick="switchTab('program')">📅 Programme</button>
+                <button class="tab-btn" onclick="switchTab('photos')">📸 Photos</button>
                 <button class="tab-btn" onclick="switchTab('data')">💾 Données</button>
             </div>
 
-            <!-- DASHBOARD TAB -->
+            <!-- DASHBOARD -->
             <div id="dashboard" class="tab-content active">
-                <div class="grid-stack" id="gridStack" data-gs-animate="yes">
-                    <div class="grid-stack-item" data-gs-x="0" data-gs-y="0" data-gs-w="3" data-gs-h="4">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">⚖️ Poids</div>
-                            <div class="kpi-value" id="kpi-weight">-</div>
-                            <div class="kpi-label" id="kpi-weight-delta">-</div>
-                        </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Poids actuel</div>
+                        <div class="kpi-value" id="kpi-weight">-</div>
                     </div>
-                    <div class="grid-stack-item" data-gs-x="3" data-gs-y="0" data-gs-w="3" data-gs-h="4">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">🎯 Perdu</div>
-                            <div class="kpi-value" id="kpi-lost">-</div>
-                        </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Perdu</div>
+                        <div class="kpi-value" id="kpi-lost">-</div>
                     </div>
-                    <div class="grid-stack-item" data-gs-x="6" data-gs-y="0" data-gs-w="3" data-gs-h="4">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">🔥 Streak</div>
-                            <div class="kpi-value" id="kpi-streak">-</div>
-                        </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Streak</div>
+                        <div class="kpi-value" id="kpi-streak">-</div>
                     </div>
-                    <div class="grid-stack-item" data-gs-x="9" data-gs-y="0" data-gs-w="3" data-gs-h="4">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">🍽️ Calories</div>
-                            <div class="kpi-value" id="kpi-calories">-</div>
-                        </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Séances (semaine)</div>
+                        <div class="kpi-value" id="kpi-sessions">-</div>
                     </div>
-                    <div class="grid-stack-item" data-gs-x="0" data-gs-y="4" data-gs-w="6" data-gs-h="8">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">📊 Poids Trend</div>
-                            <div class="graph-container">
-                                <canvas id="weightChart"></canvas>
-                            </div>
-                        </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Séances (mois)</div>
+                        <div class="kpi-value" id="kpi-sessions-month">-</div>
                     </div>
-                    <div class="grid-stack-item" data-gs-x="6" data-gs-y="4" data-gs-w="6" data-gs-h="8">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">📈 Calories 30j</div>
-                            <div class="graph-container">
-                                <canvas id="caloriesChart"></canvas>
-                            </div>
-                        </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Calories (aujourd'hui)</div>
+                        <div class="kpi-value" id="kpi-calories">-</div>
                     </div>
-                    <div class="grid-stack-item" data-gs-x="0" data-gs-y="12" data-gs-w="6" data-gs-h="8">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">🥚 Protéines 30j</div>
-                            <div class="graph-container">
-                                <canvas id="proteinChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="grid-stack-item" data-gs-x="6" data-gs-y="12" data-gs-w="6" data-gs-h="8">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">🏋️ Activités 30j</div>
-                            <div class="graph-container">
-                                <canvas id="streakChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="grid-stack-item" data-gs-x="0" data-gs-y="20" data-gs-w="12" data-gs-h="6">
-                        <div class="grid-stack-item-content">
-                            <div class="card-title">📅 Heatmap 12w</div>
-                            <div id="heatmapContainer" class="heatmap-grid"></div>
-                        </div>
-                    </div>
+                </div>
+
+                <div class="graph-card">
+                    <div class="graph-title">🏋️ Séances / semaine (8 dernières)</div>
+                    <div class="chart-container"><canvas id="sessionsChart"></canvas></div>
+                </div>
+
+                <div class="graph-card">
+                    <div class="graph-title">📊 Poids</div>
+                    <div class="chart-container"><canvas id="weightChart"></canvas></div>
+                </div>
+
+                <div class="graph-card">
+                    <div class="graph-title">📈 Calories 30j</div>
+                    <div class="chart-container"><canvas id="caloriesChart"></canvas></div>
+                </div>
+
+                <div class="graph-card">
+                    <div class="graph-title">🥚 Protéines 30j</div>
+                    <div class="chart-container"><canvas id="proteinChart"></canvas></div>
                 </div>
             </div>
 
-            <!-- NUTRITION TAB -->
+            <!-- NUTRITION -->
             <div id="nutrition" class="tab-content">
-                <div class="input-section">
-                    <h3>➕ Ajouter un repas</h3>
+                <div class="input-card">
+                    <h3>➕ Ajouter repas</h3>
                     <div class="input-group full">
                         <input type="date" id="mealDate" class="input-field" />
                     </div>
                     <div class="input-group">
                         <input type="text" id="mealName" class="input-field" placeholder="Nom" />
-                        <input type="number" id="mealCalories" class="input-field" placeholder="Calories" min="1" />
+                        <input type="number" id="mealCalories" class="input-field" placeholder="Calories" />
                     </div>
-                    <div class="input-group">
-                        <input type="number" id="mealProtein" class="input-field" placeholder="Protéines (g)" min="0" />
+                    <div class="input-group full">
+                        <input type="number" id="mealProtein" class="input-field" placeholder="Protéines (g)" />
                     </div>
-                    <button class="btn" onclick="addMeal()" style="width: 100%; margin-top: 15px;">➕ Ajouter</button>
+                    <button class="btn" onclick="addMeal()" style="width: 100%;">➕ Ajouter</button>
                 </div>
-                <div style="background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
-                    <h3 style="color: #7CAA5F; margin-bottom: 15px;">📊 Aujourd'hui</h3>
+
+                <div class="input-card">
+                    <h3>📊 Aujourd'hui</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                         <div>
                             <div class="kpi-label">Calories</div>
@@ -275,35 +246,46 @@
                         </div>
                     </div>
                 </div>
-                <h3 style="color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase;">🍽️ Du jour</h3>
+
+                <h3 style="color: #7CAA5F; margin-bottom: 15px;">🍽️ Du jour</h3>
                 <div id="mealsList"></div>
             </div>
 
-            <!-- WEIGHT TAB -->
+            <!-- WEIGHT -->
             <div id="weight" class="tab-content">
-                <div class="input-section">
+                <div class="input-card">
                     <h3>⚖️ Ajouter poids</h3>
                     <div class="input-group full">
                         <input type="date" id="weightDate" class="input-field" />
                     </div>
-                    <div class="input-group">
-                        <input type="number" id="weightValue" class="input-field" step="0.1" min="1" placeholder="Kg" />
+                    <div class="input-group full">
+                        <input type="number" id="weightValue" class="input-field" step="0.1" placeholder="Kg" />
                     </div>
-                    <button class="btn" onclick="addWeight()" style="width: 100%; margin-top: 15px;">➕ Ajouter</button>
+                    <button class="btn" onclick="addWeight()" style="width: 100%;">➕ Ajouter</button>
                 </div>
-                <h3 style="color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase;">📊 Historique</h3>
+
+                <h3 style="color: #7CAA5F; margin-bottom: 15px;">📊 Historique</h3>
                 <div id="weightsList"></div>
             </div>
 
-            <!-- ACTIVITY TAB -->
+            <!-- ACTIVITY -->
             <div id="activity" class="tab-content">
-                <div class="input-section">
-                    <h3>🏃 Ajouter activité</h3>
+                <div class="input-card">
+                    <h3>⚡ Séances rapides</h3>
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="quickActivity('Salle (muscu + cardio)', 45, 420)">💪 Salle (45min)</button>
+                        <button class="quick-btn" onclick="quickActivity('Marche inclinée', 45, 330)">🚶 Marche (45min)</button>
+                    </div>
+                </div>
+
+                <div class="input-card">
+                    <h3>➕ Ou créer custom</h3>
                     <div class="input-group full">
                         <input type="date" id="activityDate" class="input-field" />
                     </div>
                     <div class="input-group">
                         <select id="activityType" class="input-field">
+                            <option>Salle (muscu + cardio)</option>
                             <option>Marche inclinée</option>
                             <option>Jogging</option>
                             <option>Vélo</option>
@@ -311,45 +293,89 @@
                             <option>Musculation</option>
                             <option>HIIT</option>
                         </select>
-                        <input type="number" id="activityDuration" class="input-field" placeholder="Durée (min)" min="1" />
+                        <input type="number" id="activityDuration" class="input-field" placeholder="Durée (min)" />
                     </div>
-                    <div class="input-group">
-                        <input type="number" id="activityCalories" class="input-field" placeholder="Calories" min="1" />
+                    <div class="input-group full">
+                        <input type="number" id="activityCalories" class="input-field" placeholder="Calories" />
                     </div>
-                    <button class="btn" onclick="addActivity()" style="width: 100%; margin-top: 15px;">➕ Ajouter</button>
+                    <button class="btn" onclick="addActivity()" style="width: 100%;">➕ Ajouter</button>
                 </div>
-                <h3 style="color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase;">🏋️ Du mois</h3>
+
+                <h3 style="color: #7CAA5F; margin-bottom: 15px;">🏋️ Du mois</h3>
                 <div id="activitiesList"></div>
             </div>
 
-            <!-- GALLERY TAB -->
-            <div id="gallery" class="tab-content">
-                <div class="upload-section" onclick="document.getElementById('photoInput').click()">
-                    <div style="font-size: 40px; margin-bottom: 10px;">📸</div>
-                    <div style="color: #7CAA5F; font-weight: 700; font-size: 16px;">Clique pour ajouter une photo</div>
-                    <input type="file" id="photoInput" class="upload-input" accept="image/*" onchange="uploadPhoto(event)" />
+            <!-- PROGRAMME -->
+            <div id="program" class="tab-content">
+                <div class="input-card">
+                    <h3>📅 Créer programme automatique</h3>
+                    
+                    <p style="color: #999; font-size: 12px; margin-bottom: 15px;">1️⃣ Sélectionne les jours où tu t'entraînes</p>
+                    <div class="day-selector" id="dayCheckboxes">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" data-day="0" style="width: 18px; height: 18px; cursor: pointer;" />
+                            <span>Lun</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" data-day="1" style="width: 18px; height: 18px; cursor: pointer;" />
+                            <span>Mar</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" data-day="2" style="width: 18px; height: 18px; cursor: pointer;" />
+                            <span>Mer</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" data-day="3" style="width: 18px; height: 18px; cursor: pointer;" />
+                            <span>Jeu</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" data-day="4" style="width: 18px; height: 18px; cursor: pointer;" />
+                            <span>Ven</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" data-day="5" style="width: 18px; height: 18px; cursor: pointer;" />
+                            <span>Sam</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" data-day="6" style="width: 18px; height: 18px; cursor: pointer;" />
+                            <span>Dim</span>
+                        </label>
+                    </div>
+
+                    <button class="btn" onclick="generateProgram()" style="width: 100%; margin-top: 15px; background: #7CAA5F; color: #0f0f0f; border-color: #7CAA5F;">⚡ Générer programme</button>
                 </div>
-                <div class="gallery-grid" id="galleryGrid"></div>
+
+                <h3 style="color: #7CAA5F; margin-bottom: 15px;">📊 Semaine</h3>
+                <div id="programDisplay"></div>
             </div>
 
-            <!-- DATA TAB -->
-            <div id="data" class="tab-content">
-                <div style="background: linear-gradient(135deg, #1a1a1a 0%, #252525 100%); border: 2px solid #2d5016; border-radius: 12px; padding: 20px;">
-                    <h3 style="color: #7CAA5F; margin-bottom: 15px; text-transform: uppercase;">💾 Gestion des données</h3>
-                    
-                    <div class="data-actions">
-                        <button class="data-btn" onclick="exportData()">📥 Export JSON</button>
-                        <button class="data-btn" onclick="document.getElementById('importInput').click()">📤 Import JSON</button>
+            <!-- PHOTOS -->
+            <div id="photos" class="tab-content">
+                <div class="input-card">
+                    <h3>📸 Photos progression</h3>
+                    <div class="upload-zone" onclick="document.getElementById('photoInput').click()">
+                        <div style="font-size: 40px; margin-bottom: 10px;">📸</div>
+                        <div style="color: #7CAA5F; font-weight: 700; font-size: 14px;">Clique pour ajouter une photo</div>
+                        <input type="file" id="photoInput" class="upload-input" accept="image/*" onchange="uploadPhoto(event)" />
                     </div>
-                    <input type="file" id="importInput" style="display: none;" accept=".json" onchange="importData(event)" />
+                </div>
 
-                    <p style="color: #999; font-size: 12px; margin-bottom: 15px;">
-                        <strong>Export:</strong> Télécharge un fichier .json de toutes tes données (weights, meals, activities, photos).<br>
-                        <strong>Import:</strong> Restaure depuis un fichier .json précédent.
-                    </p>
+                <div class="week-selector" id="weekSelector"></div>
+                <div class="photo-grid" id="photoGrid"></div>
+            </div>
 
-                    <button class="data-btn danger" onclick="resetAllData()" style="width: 100%;">🗑️ RESET Tout</button>
-                    <p style="color: #8B4444; font-size: 11px; margin-top: 10px;">⚠️ Efface TOUTES les données. Impossible à annuler!</p>
+            <!-- DATA -->
+            <div id="data" class="tab-content">
+                <div class="input-card">
+                    <h3>💾 Gestion données</h3>
+                    
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="exportData()">📥 Export JSON</button>
+                        <button class="quick-btn" onclick="document.getElementById('importFile').click()">📤 Import JSON</button>
+                    </div>
+                    <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(event)" />
+
+                    <button class="quick-btn" onclick="resetAll()" style="width: 100%; background: #8B4444; border-color: #8B4444; color: white; margin-top: 10px;">🗑️ RESET Tout</button>
                 </div>
             </div>
         </div>
@@ -357,12 +383,31 @@
 
     <script>
         const CORRECT_PIN = "110998";
+        const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
         let currentPin = "";
         let charts = {};
-        let grid = null;
-        let editMode = false;
 
-        // ============ LOGIN ============
+        // DATA
+        function loadData() {
+            return JSON.parse(localStorage.getItem('fittrackData') || JSON.stringify({
+                weights: { '2025-07-27': 105, '2025-08-03': 103.8 },
+                activities: [
+                    { date: '2025-08-01', type: 'Salle (muscu + cardio)', duration: 45, calories: 420 },
+                    { date: '2025-07-31', type: 'Marche inclinée', duration: 45, calories: 330 },
+                    { date: '2025-07-29', type: 'Salle (muscu + cardio)', duration: 45, calories: 420 }
+                ],
+                meals: [],
+                photos: [],
+                weekProgram: {},
+                gridLayout: null
+            }));
+        }
+
+        function saveData(data) {
+            localStorage.setItem('fittrackData', JSON.stringify(data));
+        }
+
+        // LOGIN
         function pinPress(digit) {
             if (currentPin.length < 6) {
                 currentPin += digit;
@@ -372,11 +417,11 @@
                         if (currentPin === CORRECT_PIN) {
                             document.getElementById('loginPage').style.display = 'none';
                             document.getElementById('dashboardPage').classList.add('active');
-                            initDashboard();
+                            setTimeout(initDashboard, 100);
                         } else {
+                            alert('PIN incorrect!');
                             currentPin = "";
                             updatePinDisplay();
-                            alert('PIN incorrect!');
                         }
                     }, 300);
                 }
@@ -390,8 +435,7 @@
 
         function updatePinDisplay() {
             for (let i = 0; i < 6; i++) {
-                const digit = document.getElementById(`digit${i}`);
-                digit.textContent = i < currentPin.length ? '●' : '•';
+                document.getElementById(`digit${i}`).textContent = i < currentPin.length ? '●' : '•';
             }
         }
 
@@ -402,32 +446,17 @@
             document.getElementById('loginPage').style.display = 'flex';
         }
 
-        // ============ DATA ============
-        function loadData() {
-            return JSON.parse(localStorage.getItem('fittrackData') || JSON.stringify({
-                weights: { '2025-07-27': 105, '2025-08-03': 103.8 },
-                activities: [{ date: '2025-08-01', type: 'Jogging', duration: 40, calories: 400 }],
-                meals: [],
-                photos: [],
-                gridLayout: null
-            }));
-        }
-
-        function saveData(data) {
-            localStorage.setItem('fittrackData', JSON.stringify(data));
-        }
-
-        // ============ ADD DATA ============
+        // MEALS
         function addMeal() {
             const date = document.getElementById('mealDate').value;
             const name = document.getElementById('mealName').value;
-            const calories = parseInt(document.getElementById('mealCalories').value);
-            const protein = parseInt(document.getElementById('mealProtein').value) || 0;
+            const cal = parseInt(document.getElementById('mealCalories').value);
+            const prot = parseInt(document.getElementById('mealProtein').value) || 0;
 
-            if (!date || !name || !calories) return alert('Remplis les champs!');
+            if (!date || !name || !cal) return alert('Remplis les champs!');
 
             const data = loadData();
-            data.meals.push({ date, name, calories, protein });
+            data.meals.push({ date, name, calories: cal, protein: prot });
             saveData(data);
 
             document.getElementById('mealName').value = '';
@@ -437,14 +466,45 @@
             updateUI();
         }
 
+        function updateMealsList(data) {
+            const today = new Date().toISOString().split('T')[0];
+            const todayMeals = data.meals.filter(m => m.date === today);
+            
+            if (todayMeals.length === 0) {
+                document.getElementById('mealsList').innerHTML = '<div class="empty">Pas de repas</div>';
+                return;
+            }
+
+            document.getElementById('mealsList').innerHTML = todayMeals.map((m, idx) => {
+                const realIdx = data.meals.indexOf(m);
+                return `
+                    <div class="entry">
+                        <div>
+                            <div class="entry-label">${m.name}</div>
+                            <div class="entry-value">${m.calories} cal ${m.protein ? '• ' + m.protein + 'g prot' : ''}</div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteMeal(${realIdx})">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteMeal(idx) {
+            const data = loadData();
+            data.meals.splice(idx, 1);
+            saveData(data);
+            updateUI();
+        }
+
+        // WEIGHT
         function addWeight() {
             const date = document.getElementById('weightDate').value;
-            const value = parseFloat(document.getElementById('weightValue').value);
+            const val = parseFloat(document.getElementById('weightValue').value);
 
-            if (!date || !value) return alert('Remplis les champs!');
+            if (!date || !val) return alert('Remplis les champs!');
 
             const data = loadData();
-            data.weights[date] = value;
+            data.weights[date] = val;
             saveData(data);
 
             document.getElementById('weightValue').value = '';
@@ -452,16 +512,52 @@
             updateUI();
         }
 
+        function updateWeightsList(data) {
+            const sorted = Object.entries(data.weights).sort((a, b) => new Date(b[0]) - new Date(a[0])).slice(0, 10);
+            
+            if (sorted.length === 0) {
+                document.getElementById('weightsList').innerHTML = '<div class="empty">Pas de données</div>';
+                return;
+            }
+
+            document.getElementById('weightsList').innerHTML = sorted.map(([date, weight]) => `
+                <div class="entry">
+                    <div>
+                        <div class="entry-label">${new Date(date).toLocaleDateString('fr-FR')}</div>
+                        <div class="entry-value">${weight.toFixed(1)} kg</div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteWeight('${date}')">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteWeight(date) {
+            const data = loadData();
+            delete data.weights[date];
+            saveData(data);
+            updateUI();
+        }
+
+        // ACTIVITY
+        function quickActivity(type, duration, calories) {
+            const today = new Date().toISOString().split('T')[0];
+            const data = loadData();
+            data.activities.push({ date: today, type, duration, calories });
+            saveData(data);
+            updateUI();
+            alert(`✅ ${type} ajoutée!`);
+        }
+
         function addActivity() {
             const date = document.getElementById('activityDate').value;
             const type = document.getElementById('activityType').value;
-            const duration = parseInt(document.getElementById('activityDuration').value);
-            const calories = parseInt(document.getElementById('activityCalories').value);
+            const dur = parseInt(document.getElementById('activityDuration').value);
+            const cal = parseInt(document.getElementById('activityCalories').value);
 
-            if (!date || !duration || !calories) return alert('Remplis les champs!');
+            if (!date || !dur || !cal) return alert('Remplis les champs!');
 
             const data = loadData();
-            data.activities.push({ date, type, duration, calories });
+            data.activities.push({ date, type, duration: dur, calories: cal });
             saveData(data);
 
             document.getElementById('activityDuration').value = '';
@@ -470,7 +566,278 @@
             updateUI();
         }
 
-        // ============ UPDATE UI ============
+        function updateActivitiesList(data) {
+            const month = new Date();
+            month.setDate(1);
+            const filtered = data.activities.filter(a => new Date(a.date) >= month).sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (filtered.length === 0) {
+                document.getElementById('activitiesList').innerHTML = '<div class="empty">Pas d\'activités</div>';
+                return;
+            }
+
+            document.getElementById('activitiesList').innerHTML = filtered.map((a, idx) => {
+                const realIdx = data.activities.indexOf(a);
+                return `
+                    <div class="entry">
+                        <div>
+                            <div class="entry-label">${a.type} • ${new Date(a.date).toLocaleDateString('fr-FR')}</div>
+                            <div class="entry-value">${a.duration} min • ${a.calories} cal</div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteActivity(${realIdx})">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteActivity(idx) {
+            const data = loadData();
+            data.activities.splice(idx, 1);
+            saveData(data);
+            updateUI();
+        }
+
+        // PROGRAMME - Génération automatique de split selon nb de jours
+        const WORKOUT_SPLITS = {
+            1: [
+                { titre: 'Full Body', exos: ['Squat 4x8', 'Développé couché 4x8', 'Rowing barre 4x10', 'Développé militaire 3x10', 'Curl biceps 3x12', 'Gainage 3x45s', 'Cardio 15-20 min'] }
+            ],
+            2: [
+                { titre: 'Haut du corps', exos: ['Développé couché 4x8', 'Rowing barre 4x10', 'Développé militaire 3x10', 'Tractions 3x max', 'Curl biceps 3x12', 'Extension triceps 3x12', 'Cardio 15 min'] },
+                { titre: 'Bas du corps', exos: ['Squat 4x8', 'Soulevé de terre 4x6', 'Fentes 3x12/jambe', 'Leg curl 3x12', 'Mollets 4x15', 'Gainage 3x45s', 'Cardio 15 min'] }
+            ],
+            3: [
+                { titre: 'Push (Pecs/Épaules/Triceps)', exos: ['Développé couché 4x8', 'Développé incliné 3x10', 'Développé militaire 4x8', 'Élévations latérales 3x15', 'Dips 3x12', 'Extension triceps 3x12', 'Cardio 15 min'] },
+                { titre: 'Pull (Dos/Biceps)', exos: ['Tractions 4x max', 'Rowing barre 4x10', 'Tirage horizontal 3x12', 'Face pull 3x15', 'Curl biceps 4x12', 'Curl marteau 3x12', 'Cardio 15 min'] },
+                { titre: 'Legs (Jambes)', exos: ['Squat 4x8', 'Soulevé de terre 4x6', 'Presse 4x12', 'Fentes 3x12/jambe', 'Leg curl 3x12', 'Mollets 4x15', 'Cardio 15 min'] }
+            ],
+            4: [
+                { titre: 'Pecs / Triceps', exos: ['Développé couché 4x8', 'Développé incliné 4x10', 'Écarté poulie 3x15', 'Dips 3x12', 'Extension triceps 4x12', 'Barre au front 3x12', 'Cardio 15 min'] },
+                { titre: 'Dos / Biceps', exos: ['Tractions 4x max', 'Rowing barre 4x10', 'Tirage vertical 4x12', 'Tirage horizontal 3x12', 'Curl biceps 4x12', 'Curl marteau 3x12', 'Cardio 15 min'] },
+                { titre: 'Jambes', exos: ['Squat 4x8', 'Soulevé de terre 4x6', 'Presse 4x12', 'Fentes 3x12/jambe', 'Leg curl 3x12', 'Mollets 4x15', 'Cardio 15 min'] },
+                { titre: 'Épaules / Abdos', exos: ['Développé militaire 4x8', 'Élévations latérales 4x15', 'Oiseau 3x15', 'Shrugs 4x15', 'Crunch 4x20', 'Gainage 4x45s', 'Cardio 20 min'] }
+            ],
+            5: [
+                { titre: 'Pecs', exos: ['Développé couché 4x8', 'Développé incliné 4x10', 'Développé décliné 3x10', 'Écarté poulie 4x15', 'Pompes 3x max', 'Cardio 15 min'] },
+                { titre: 'Dos', exos: ['Tractions 4x max', 'Soulevé de terre 4x6', 'Rowing barre 4x10', 'Tirage vertical 4x12', 'Tirage horizontal 3x12', 'Cardio 15 min'] },
+                { titre: 'Jambes', exos: ['Squat 4x8', 'Presse 4x12', 'Fentes 4x12/jambe', 'Leg extension 3x15', 'Leg curl 3x12', 'Mollets 4x15'] },
+                { titre: 'Épaules', exos: ['Développé militaire 4x8', 'Élévations latérales 4x15', 'Oiseau 4x15', 'Face pull 3x15', 'Shrugs 4x15', 'Cardio 15 min'] },
+                { titre: 'Bras (Biceps/Triceps)', exos: ['Curl barre 4x10', 'Curl marteau 4x12', 'Curl incliné 3x12', 'Extension triceps 4x12', 'Barre au front 4x12', 'Dips 3x12', 'Cardio 15 min'] }
+            ],
+            6: [
+                { titre: 'Push (Pecs/Épaules/Triceps)', exos: ['Développé couché 4x8', 'Développé militaire 4x8', 'Développé incliné 3x10', 'Élévations latérales 4x15', 'Dips 3x12', 'Extension triceps 3x12'] },
+                { titre: 'Pull (Dos/Biceps)', exos: ['Tractions 4x max', 'Rowing barre 4x10', 'Tirage vertical 4x12', 'Curl barre 4x10', 'Curl marteau 3x12', 'Face pull 3x15'] },
+                { titre: 'Legs (Jambes)', exos: ['Squat 4x8', 'Soulevé de terre 4x6', 'Presse 4x12', 'Fentes 3x12/jambe', 'Leg curl 3x12', 'Mollets 4x15'] },
+                { titre: 'Push (Pecs/Épaules/Triceps)', exos: ['Développé incliné 4x10', 'Développé haltères 4x10', 'Élévations latérales 4x15', 'Oiseau 3x15', 'Dips 3x12', 'Barre au front 3x12'] },
+                { titre: 'Pull (Dos/Biceps)', exos: ['Tirage horizontal 4x12', 'Rowing haltère 4x10', 'Tirage vertical 3x12', 'Curl incliné 4x12', 'Curl concentration 3x12', 'Shrugs 4x15'] },
+                { titre: 'Legs + Abdos', exos: ['Squat 4x10', 'Presse 4x15', 'Leg extension 4x15', 'Leg curl 4x12', 'Mollets 5x15', 'Crunch 4x20', 'Gainage 4x45s'] }
+            ],
+            7: [
+                { titre: 'Pecs', exos: ['Développé couché 4x8', 'Développé incliné 4x10', 'Écarté poulie 4x15', 'Dips 3x12', 'Cardio 15 min'] },
+                { titre: 'Dos', exos: ['Tractions 4x max', 'Rowing barre 4x10', 'Tirage vertical 4x12', 'Tirage horizontal 3x12', 'Cardio 15 min'] },
+                { titre: 'Jambes', exos: ['Squat 4x8', 'Soulevé de terre 4x6', 'Presse 4x12', 'Fentes 4x12/jambe', 'Mollets 4x15'] },
+                { titre: 'Épaules', exos: ['Développé militaire 4x8', 'Élévations latérales 4x15', 'Oiseau 4x15', 'Shrugs 4x15', 'Cardio 15 min'] },
+                { titre: 'Bras', exos: ['Curl barre 4x10', 'Curl marteau 4x12', 'Extension triceps 4x12', 'Barre au front 4x12', 'Dips 3x12'] },
+                { titre: 'Cardio / Abdos', exos: ['Cardio 40 min', 'Crunch 4x20', 'Relevé de jambes 4x15', 'Gainage 4x60s', 'Russian twist 3x30'] },
+                { titre: 'Repos actif', exos: ['Marche 45 min', 'Étirements 20 min', 'Mobilité 15 min'] }
+            ]
+        };
+
+        function generateProgram() {
+            const checked = Array.from(document.querySelectorAll('#dayCheckboxes input:checked'))
+                .map(cb => parseInt(cb.dataset.day))
+                .sort((a, b) => a - b);
+
+            if (checked.length === 0) return alert('Coche au moins un jour!');
+
+            const split = WORKOUT_SPLITS[checked.length];
+            const data = loadData();
+            
+            // Réinitialiser le programme
+            data.weekProgram = {};
+            
+            checked.forEach((dayIdx, i) => {
+                const workout = split[i];
+                data.weekProgram[dayIdx] = {
+                    titre: workout.titre,
+                    exos: workout.exos.map(exo => ({ nom: exo, fait: false }))
+                };
+            });
+
+            saveData(data);
+            updateProgramDisplay();
+            alert(`✅ Programme ${checked.length} jours généré!`);
+        }
+
+        function toggleExo(dayIdx, exoIdx) {
+            const data = loadData();
+            data.weekProgram[dayIdx].exos[exoIdx].fait = !data.weekProgram[dayIdx].exos[exoIdx].fait;
+            saveData(data);
+            updateProgramDisplay();
+            updateKPIs(data);
+        }
+
+        function updateProgramDisplay() {
+            const data = loadData();
+            const progDays = Object.keys(data.weekProgram || {});
+
+            if (progDays.length === 0) {
+                document.getElementById('programDisplay').innerHTML = '<div class="empty">Coche des jours puis clique "Générer"</div>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const prog = data.weekProgram[i];
+                if (!prog) continue;
+
+                const total = prog.exos.length;
+                const done = prog.exos.filter(e => e.fait).length;
+                const pct = Math.round((done / total) * 100);
+
+                html += `
+                    <div class="program-display">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <div class="program-day-title" style="margin-bottom: 0;">${DAYS[i]} — ${prog.titre}</div>
+                            <div style="font-size: 12px; color: ${pct === 100 ? '#7CAA5F' : '#999'}; font-weight: 700;">${done}/${total} ✓</div>
+                        </div>
+                        <div class="progress-bar" style="margin-bottom: 12px;"><div class="progress-fill" style="width: ${pct}%"></div></div>
+                        ${prog.exos.map((exo, exoIdx) => `
+                            <label style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-radius: 6px; ${exo.fait ? 'opacity: 0.5; text-decoration: line-through;' : ''}">
+                                <input type="checkbox" ${exo.fait ? 'checked' : ''} onchange="toggleExo(${i}, ${exoIdx})" style="width: 18px; height: 18px; cursor: pointer;" />
+                                <span style="color: ${exo.fait ? '#666' : '#e0e0e0'}; font-size: 13px;">${exo.nom}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            document.getElementById('programDisplay').innerHTML = html;
+        }
+
+        // PHOTOS
+        function getWeekOf(dateStr) {
+            const d = new Date(dateStr);
+            const first = new Date(d.setDate(d.getDate() - d.getDay()));
+            return first.toISOString().split('T')[0];
+        }
+
+        function uploadPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const data = loadData();
+                    if (!data.photos) data.photos = [];
+                    data.photos.push({ date: new Date().toISOString().split('T')[0], data: e.target.result });
+                    saveData(data);
+                    updatePhotos();
+                    document.getElementById('photoInput').value = '';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updatePhotos() {
+            const data = loadData();
+            if (!data.photos || data.photos.length === 0) {
+                document.getElementById('weekSelector').innerHTML = '';
+                document.getElementById('photoGrid').innerHTML = '<div class="empty">Pas de photos</div>';
+                return;
+            }
+
+            const weeks = {};
+            data.photos.forEach(photo => {
+                const week = getWeekOf(photo.date);
+                if (!weeks[week]) weeks[week] = [];
+                weeks[week].push(photo);
+            });
+
+            const sortedWeeks = Object.keys(weeks).sort().reverse();
+            
+            document.getElementById('weekSelector').innerHTML = sortedWeeks.map((week, idx) => `
+                <button class="week-btn ${idx === 0 ? 'active' : ''}" onclick="switchWeek('${week}', this)">
+                    ${new Date(week).toLocaleDateString('fr-FR')}
+                </button>
+            `).join('');
+
+            if (sortedWeeks.length > 0) switchWeek(sortedWeeks[0]);
+        }
+
+        function switchWeek(week, btn) {
+            const data = loadData();
+            if (!data.photos) {
+                document.getElementById('photoGrid').innerHTML = '<div class="empty">Pas de photos</div>';
+                return;
+            }
+
+            const weekPhotos = data.photos.filter(p => getWeekOf(p.date) === week);
+
+            document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            document.getElementById('photoGrid').innerHTML = weekPhotos.map(photo => `
+                <div class="photo-item" onclick="showPhotoModal('${photo.data}')">
+                    <img src="${photo.data}" class="photo-image" />
+                    <div class="photo-date">${new Date(photo.date).toLocaleDateString('fr-FR')}</div>
+                </div>
+            `).join('');
+        }
+
+        function showPhotoModal(src) {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <img src="${src}" class="modal-image" />
+                    <button class="btn" onclick="this.parentElement.parentElement.remove()" style="width: 100%; margin-top: 15px;">Fermer</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // EXPORT/IMPORT
+        function exportData() {
+            const data = loadData();
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fittrack-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('✅ Exporté!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    saveData(data);
+                    updateUI();
+                    alert('✅ Importé!');
+                } catch (err) {
+                    alert('❌ Fichier invalide!');
+                }
+            };
+            reader.readAsText(file);
+            document.getElementById('importFile').value = '';
+        }
+
+        function resetAll() {
+            if (!confirm('⚠️ TOUT SUPPRIMER?')) return;
+            if (!confirm('🗑️ Impossible d\'annuler!')) return;
+
+            localStorage.clear();
+            location.reload();
+        }
+
+        // UI
         function updateUI() {
             const data = loadData();
             updateKPIs(data);
@@ -478,19 +845,19 @@
             updateWeightsList(data);
             updateActivitiesList(data);
             updateGraphs(data);
-            updateHeatmap(data);
-            updateGallery(data);
+            updateProgramDisplay(data);
+            updatePhotos(data);
         }
 
         function updateKPIs(data) {
-            const weights = Object.values(data.weights).sort((a, b) => a - b);
-            const STARTING = 105;
-            const current = weights[0];
-            const lost = STARTING - current;
+            const sortedWeights = Object.entries(data.weights).sort((a, b) => new Date(b[0]) - new Date(a[0]));
+            const current = sortedWeights[0] ? sortedWeights[0][1] : 105;
+            const lost = 105 - current;
 
-            document.getElementById('kpi-weight').textContent = current.toFixed(1) + ' kg';
-            document.getElementById('kpi-weight-delta').textContent = lost.toFixed(1) + ' kg';
-            document.getElementById('kpi-lost').textContent = lost.toFixed(1);
+            const today = new Date().toISOString().split('T')[0];
+            const todayMeals = data.meals.filter(m => m.date === today);
+            const todayCalories = todayMeals.reduce((s, m) => s + m.calories, 0);
+            const todayProtein = todayMeals.reduce((s, m) => s + (m.protein || 0), 0);
 
             let streak = 0;
             for (let i = 0; i < 365; i++) {
@@ -500,84 +867,78 @@
                 if (data.activities.some(a => a.date === dateStr)) streak++;
                 else if (i > 0) break;
             }
-            document.getElementById('kpi-streak').textContent = streak;
 
-            const todayStr = new Date().toISOString().split('T')[0];
-            const todayMeals = data.meals.filter(m => m.date === todayStr);
-            const todayCalories = todayMeals.reduce((sum, m) => sum + m.calories, 0);
-            const todayProtein = todayMeals.reduce((sum, m) => sum + (m.protein || 0), 0);
+            // Séances semaine (lundi → dimanche courant)
+            const now = new Date();
+            const dayOfWeek = (now.getDay() + 6) % 7; // 0 = lundi
+            const monday = new Date(now);
+            monday.setDate(now.getDate() - dayOfWeek);
+            monday.setHours(0, 0, 0, 0);
+            const sessionsWeek = data.activities.filter(a => new Date(a.date) >= monday).length;
 
+            // Séances mois
+            const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            const sessionsMonth = data.activities.filter(a => new Date(a.date) >= firstOfMonth).length;
+
+            document.getElementById('kpi-weight').textContent = current.toFixed(1) + ' kg';
+            document.getElementById('kpi-lost').textContent = lost.toFixed(1);
+            document.getElementById('kpi-streak').textContent = streak + ' j';
+            document.getElementById('kpi-sessions').textContent = sessionsWeek;
+            document.getElementById('kpi-sessions-month').textContent = sessionsMonth;
             document.getElementById('kpi-calories').textContent = todayCalories;
             document.getElementById('todayCalories').textContent = todayCalories;
+            document.getElementById('todayProtein').textContent = todayProtein + 'g';
             document.getElementById('caloriesFill').style.width = Math.min((todayCalories / 1700) * 100, 100) + '%';
-            document.getElementById('todayProtein').textContent = todayProtein.toFixed(0) + 'g';
             document.getElementById('proteinFill').style.width = Math.min((todayProtein / 180) * 100, 100) + '%';
         }
 
-        function updateMealsList(data) {
-            const todayStr = new Date().toISOString().split('T')[0];
-            const todayMeals = data.meals.filter(m => m.date === todayStr);
-            
-            const html = todayMeals.length > 0
-                ? todayMeals.map((m) => {
-                    const mealIdx = data.meals.indexOf(m);
-                    return `
-                        <div class="entry">
-                            <div>
-                                <div class="entry-date">${m.name}</div>
-                                <div class="entry-value">${m.calories} cal ${m.protein ? '• ' + m.protein + 'g protéines' : ''}</div>
-                            </div>
-                            <button class="btn-small-delete" onclick="deleteMeal(${mealIdx})">✕</button>
-                        </div>
-                    `;
-                }).join('')
-                : '<div class="empty">Pas de repas</div>';
-            
-            document.getElementById('mealsList').innerHTML = html;
-        }
-
-        function updateWeightsList(data) {
-            const sorted = Object.entries(data.weights).sort((a, b) => new Date(b[0]) - new Date(a[0])).slice(0, 10);
-            const html = sorted.length > 0
-                ? sorted.map(([date, weight]) => `
-                    <div class="entry">
-                        <div>
-                            <div class="entry-date">${new Date(date).toLocaleDateString('fr-FR')}</div>
-                            <div class="entry-value">${weight.toFixed(1)} kg</div>
-                        </div>
-                        <button class="btn-small-delete" onclick="deleteWeight('${date}')">✕</button>
-                    </div>
-                `).join('')
-                : '<div class="empty">Pas de pesages</div>';
-            
-            document.getElementById('weightsList').innerHTML = html;
-        }
-
-        function updateActivitiesList(data) {
-            const month = new Date();
-            month.setDate(1);
-            const filtered = data.activities.filter(a => new Date(a.date) >= month).sort((a, b) => new Date(b.date) - new Date(a.date));
-            const html = filtered.length > 0
-                ? filtered.map((a, idx) => {
-                    const actIdx = data.activities.indexOf(a);
-                    return `
-                        <div class="entry">
-                            <div>
-                                <div class="entry-date">${a.type} • ${new Date(a.date).toLocaleDateString('fr-FR')}</div>
-                                <div class="entry-value">${a.duration} min • ${a.calories} cal</div>
-                            </div>
-                            <button class="btn-small-delete" onclick="deleteActivity(${actIdx})">✕</button>
-                        </div>
-                    `;
-                }).join('')
-                : '<div class="empty">Pas d\'activités</div>';
-            
-            document.getElementById('activitiesList').innerHTML = html;
-        }
-
         function updateGraphs(data) {
+            // Graphique séances par semaine (8 dernières semaines)
+            const weekBuckets = [];
+            const now = new Date();
+            const dayOfWeek = (now.getDay() + 6) % 7;
+            const thisMonday = new Date(now);
+            thisMonday.setDate(now.getDate() - dayOfWeek);
+            thisMonday.setHours(0, 0, 0, 0);
+
+            for (let w = 7; w >= 0; w--) {
+                const start = new Date(thisMonday);
+                start.setDate(thisMonday.getDate() - w * 7);
+                const end = new Date(start);
+                end.setDate(start.getDate() + 7);
+                const count = data.activities.filter(a => {
+                    const d = new Date(a.date);
+                    return d >= start && d < end;
+                }).length;
+                weekBuckets.push({ label: start.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), count });
+            }
+
+            if (charts.sessions) charts.sessions.destroy();
+            const ctxS = document.getElementById('sessionsChart').getContext('2d');
+            charts.sessions = new Chart(ctxS, {
+                type: 'bar',
+                data: {
+                    labels: weekBuckets.map(w => w.label),
+                    datasets: [{
+                        label: 'Séances',
+                        data: weekBuckets.map(w => w.count),
+                        backgroundColor: '#7CAA5F',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: '#999', stepSize: 1 }, grid: { color: '#2a2a2a' } },
+                        x: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } }
+                    }
+                }
+            });
+
             const weights = Object.keys(data.weights).sort();
-            const weightValues = weights.map(d => data.weights[d]);
+            const weightVals = weights.map(d => data.weights[d]);
 
             if (charts.weight) charts.weight.destroy();
             const ctx1 = document.getElementById('weightChart').getContext('2d');
@@ -587,7 +948,7 @@
                     labels: weights.map(d => new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' })),
                     datasets: [{
                         label: 'Poids',
-                        data: weightValues,
+                        data: weightVals,
                         borderColor: '#7CAA5F',
                         backgroundColor: 'rgba(122, 170, 95, 0.1)',
                         fill: true,
@@ -609,7 +970,7 @@
                 return d.toISOString().split('T')[0];
             }).reverse();
 
-            const cal30 = last30.map(d => data.meals.filter(m => m.date === d).reduce((sum, m) => sum + m.calories, 0));
+            const cal30 = last30.map(d => data.meals.filter(m => m.date === d).reduce((s, m) => s + m.calories, 0));
 
             if (charts.calories) charts.calories.destroy();
             const ctx2 = document.getElementById('caloriesChart').getContext('2d');
@@ -631,7 +992,7 @@
                 }
             });
 
-            const prot30 = last30.map(d => data.meals.filter(m => m.date === d).reduce((sum, m) => sum + (m.protein || 0), 0));
+            const prot30 = last30.map(d => data.meals.filter(m => m.date === d).reduce((s, m) => s + (m.protein || 0), 0));
 
             if (charts.protein) charts.protein.destroy();
             const ctx3 = document.getElementById('proteinChart').getContext('2d');
@@ -656,175 +1017,11 @@
                     scales: { y: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } }, x: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } } }
                 }
             });
-
-            const streak30 = last30.map(d => data.activities.some(a => a.date === d) ? 1 : 0);
-
-            if (charts.streak) charts.streak.destroy();
-            const ctx4 = document.getElementById('streakChart').getContext('2d');
-            charts.streak = new Chart(ctx4, {
-                type: 'bar',
-                data: {
-                    labels: last30.map(d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric' })),
-                    datasets: [{
-                        label: 'Activités',
-                        data: streak30,
-                        backgroundColor: '#7CAA5F'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { max: 1, ticks: { color: '#999' }, grid: { color: '#2a2a2a' } }, x: { ticks: { color: '#999' }, grid: { color: '#2a2a2a' } } }
-                }
-            });
         }
 
-        function updateHeatmap(data) {
-            const container = document.getElementById('heatmapContainer');
-            container.innerHTML = '';
-
-            for (let i = 83; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                const dateStr = d.toISOString().split('T')[0];
-                const hasActivity = data.activities.some(a => a.date === dateStr);
-                
-                const day = document.createElement('div');
-                day.className = 'heatmap-day' + (hasActivity ? ' active' : '');
-                day.textContent = d.getDate();
-                
-                container.appendChild(day);
-            }
-        }
-
-        function uploadPhoto(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const data = loadData();
-                    data.photos.push({ date: new Date().toISOString().split('T')[0], data: e.target.result });
-                    saveData(data);
-                    updateGallery(data);
-                    document.getElementById('photoInput').value = '';
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        function updateGallery(data) {
-            const grid = document.getElementById('galleryGrid');
-            const sorted = [...data.photos].reverse();
-            grid.innerHTML = sorted.map((photo, idx) => `
-                <div class="gallery-item" onclick="showPhotoModal('${photo.data}')">
-                    <img src="${photo.data}" class="gallery-image" />
-                    <div class="gallery-date">${new Date(photo.date).toLocaleDateString('fr-FR')}</div>
-                </div>
-            `).join('');
-        }
-
-        function showPhotoModal(src) {
-            const modal = document.createElement('div');
-            modal.className = 'modal active';
-            modal.innerHTML = `
-                <div class="modal-content">
-                    <img src="${src}" />
-                    <button class="btn" onclick="this.parentElement.parentElement.remove()" style="width: 100%; margin-top: 15px;">Fermer</button>
-                </div>
-            `;
-            document.body.appendChild(modal);
-        }
-
-        // ============ DELETE ============
-        function deleteMeal(idx) {
-            const data = loadData();
-            data.meals.splice(idx, 1);
-            saveData(data);
-            updateUI();
-        }
-
-        function deleteWeight(date) {
-            const data = loadData();
-            delete data.weights[date];
-            saveData(data);
-            updateUI();
-        }
-
-        function deleteActivity(idx) {
-            const data = loadData();
-            data.activities.splice(idx, 1);
-            saveData(data);
-            updateUI();
-        }
-
-        // ============ EXPORT/IMPORT ============
-        function exportData() {
-            const data = loadData();
-            const json = JSON.stringify(data, null, 2);
-            const blob = new Blob([json], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `fittrack-backup-${new Date().toISOString().split('T')[0]}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            alert('✅ Données exportées!');
-        }
-
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    saveData(data);
-                    updateUI();
-                    alert('✅ Données importées!');
-                } catch (err) {
-                    alert('❌ Fichier JSON invalide!');
-                }
-            };
-            reader.readAsText(file);
-            document.getElementById('importInput').value = '';
-        }
-
-        function resetAllData() {
-            if (!confirm('⚠️ ATTENTION: Ceci va EFFACER TOUTES les données!\n\nExporte d\'abord un backup si besoin!\n\nContinuer?')) return;
-            if (!confirm('🗑️ Dernier avertissement: Impossible d\'annuler!')) return;
-
-            localStorage.clear();
-            alert('✅ Données reset!');
-            location.reload();
-        }
-
-        // ============ GRIDSTACK ============
-        function initGridStack() {
-            grid = GridStack.init({ float: true, acceptWidgets: true, disableOneColumnMode: false, cellHeight: 50, minRow: 1, margin: 10 }, '#gridStack');
-            grid.on('change', () => saveGridLayout());
-        }
-
-        function saveGridLayout() {
-            if (!grid) return;
-            const layout = grid.save();
-            const data = loadData();
-            data.gridLayout = layout;
-            saveData(data);
-        }
-
-        function toggleEditMode() {
-            editMode = !editMode;
-            grid.enableMove(editMode);
-            grid.enableResize(editMode);
-            document.getElementById('editModeText').textContent = editMode ? 'Done' : 'Edit';
-            if (!editMode) saveGridLayout();
-        }
-
-        // ============ HELPERS ============
-        function setTodayDate(fieldId) {
-            document.getElementById(fieldId).value = new Date().toISOString().split('T')[0];
+        // HELPERS
+        function setTodayDate(id) {
+            document.getElementById(id).value = new Date().toISOString().split('T')[0];
         }
 
         function switchTab(tab) {
@@ -835,7 +1032,6 @@
         }
 
         function initDashboard() {
-            initGridStack();
             setTodayDate('mealDate');
             setTodayDate('weightDate');
             setTodayDate('activityDate');
